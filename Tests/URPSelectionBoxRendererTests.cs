@@ -23,11 +23,14 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
             try
             {
                 Assert.IsTrue(r.IsSupported);
-                foreach (var f in Supported)
-                    Assert.IsTrue(r.Supports(f), f.ToString());
+                foreach (SelectionBoxFeature f in System.Enum.GetValues(typeof(SelectionBoxFeature)))
+                {
+                    if (f == SelectionBoxFeature.None) continue;
+                    bool want = System.Array.IndexOf(Supported, f) >= 0;
+                    Assert.AreEqual(want, r.Supports(f), f.ToString());
+                }
 
                 Assert.IsTrue(r.Supports(SelectionBoxFeature.Screen | SelectionBoxFeature.WorldXZ | SelectionBoxFeature.Fill | SelectionBoxFeature.Stroke));
-                Assert.IsFalse(r.Supports(SelectionBoxFeature.NineSlice));
             }
             finally { Object.DestroyImmediate(go); }
         }
