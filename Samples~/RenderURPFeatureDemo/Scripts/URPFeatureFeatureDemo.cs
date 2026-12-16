@@ -29,7 +29,7 @@ namespace MUD.Modules.SelectionBox.Samples.RenderURPFeature {
 
         [SerializeField] SelectionBoxSpace space = SelectionBoxSpace.Screen;
         [SerializeField] float x = 420f, y = 240f, w = 520f, h = 320f;
-        [SerializeField] float strokeW = 2f, dash = 8f, gap = 4f, speed = 24f, cornerRadius = 0f;
+        [SerializeField] float strokeW = 2f, strokeOffset = 0f, dash = 8f, gap = 4f, speed = 24f, cornerRadius = 0f;
         [SerializeField] Color fillColor = new Color(0.27f, 0.65f, 0.35f, 0.12f);
         [SerializeField] Color strokeColor = new Color(0.16f, 0.49f, 0.23f, 1f);
         [SerializeField] bool fillOn = true, strokeOn = true, anim = false;
@@ -69,6 +69,7 @@ namespace MUD.Modules.SelectionBox.Samples.RenderURPFeature {
                     for (int i = 0; i < row.options.Length; i++) { int v = i; row.options[i].onClick.AddListener(() => { line = v; Apply(); }); }
                     break;
                 case "Corner": BindNumeric(row, () => cornerRadius, v => cornerRadius = Mathf.Max(0f, v), 1f); break;
+                case "StrokeOff": BindNumeric(row, () => strokeOffset, v => strokeOffset = v, 0.01f); break;
                 case "Anim":
                     row.options[0].onClick.AddListener(() => { anim = false; Apply(); });
                     row.options[1].onClick.AddListener(() => { anim = true; Apply(); });
@@ -128,6 +129,7 @@ namespace MUD.Modules.SelectionBox.Samples.RenderURPFeature {
                 style.StrokeSpace = space == SelectionBoxSpace.Screen ? StrokeSpace.ScreenPixels : StrokeSpace.WorldUnits;
                 style.LineMode = (SelectionBoxLineMode)line;
                 style.CornerRadius = cornerRadius;
+                style.StrokeOffset = strokeOffset;
                 style.DashLength = dash; style.GapLength = gap;
                 style.DashAnimated = anim; style.DashSpeed = speed;
                 style.DashDirection = 1f; style.DashTimeSource = DashTimeSource.UnscaledDeltaTime;
@@ -156,7 +158,7 @@ namespace MUD.Modules.SelectionBox.Samples.RenderURPFeature {
                         "W" => w.ToString("0.###"), "H" => h.ToString("0.###"),
                         "StrokeW" => strokeW.ToString("0.###"), "Dash" => dash.ToString("0.###"),
                         "Gap" => gap.ToString("0.###"), "Speed" => speed.ToString("0.###"),
-                        "Corner" => cornerRadius.ToString("0.###"),
+                        "Corner" => cornerRadius.ToString("0.###"), "StrokeOff" => strokeOffset.ToString("0.###"),
                         "FillOrd" => fillOrder.ToString(), "OutOrd" => outlineOrder.ToString(),
                         _ => row.value.text,
                     };
@@ -197,5 +199,7 @@ namespace MUD.Modules.SelectionBox.Samples.RenderURPFeature {
         }
     }
 }
+
+
 
 
