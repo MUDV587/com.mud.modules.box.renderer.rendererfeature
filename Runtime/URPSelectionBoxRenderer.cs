@@ -15,7 +15,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
             SelectionBoxFeature.Fill | SelectionBoxFeature.Stroke |
             SelectionBoxFeature.CornerRadius | SelectionBoxFeature.DashedStroke |
             SelectionBoxFeature.AnimatedDash | SelectionBoxFeature.ScreenPixelStroke |
-            SelectionBoxFeature.WorldUnitStroke | SelectionBoxFeature.Layering;
+            SelectionBoxFeature.WorldUnitStroke | SelectionBoxFeature.Layering | SelectionBoxFeature.StrokeOffset;
 
         private SelectionBoxSnapshot _snapshot;
         private bool _visible;
@@ -52,4 +52,5 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
         public void Dispose() { if (this != null) Destroy(gameObject); }
     }
 }
+
 

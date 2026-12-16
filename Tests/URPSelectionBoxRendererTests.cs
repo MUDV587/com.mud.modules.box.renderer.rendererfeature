@@ -13,6 +13,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
             SelectionBoxFeature.CornerRadius, SelectionBoxFeature.DashedStroke,
             SelectionBoxFeature.AnimatedDash, SelectionBoxFeature.ScreenPixelStroke,
             SelectionBoxFeature.WorldUnitStroke, SelectionBoxFeature.Layering,
+            SelectionBoxFeature.StrokeOffset,
         };
 
         [Test]
