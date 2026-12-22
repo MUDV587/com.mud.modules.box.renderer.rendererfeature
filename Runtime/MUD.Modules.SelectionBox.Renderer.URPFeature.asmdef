@@ -1,6 +1,6 @@
 {
-  "name": "MUD.Modules.SelectionBox.Render.URPFeature",
-  "rootNamespace": "MUD.Modules.SelectionBox.Render.URPFeature",
+  "name": "MUD.Modules.SelectionBox.Renderer.Feature",
+  "rootNamespace": "MUD.Modules.SelectionBox.Renderer.Feature",
   "references": [
     "MUD.Modules.SelectionBox.Core",
     "Unity.RenderPipelines.Universal.Runtime",

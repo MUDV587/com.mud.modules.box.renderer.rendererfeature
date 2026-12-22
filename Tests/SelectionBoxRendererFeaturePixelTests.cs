@@ -4,9 +4,9 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using MUD.Modules.SelectionBox;
 
-namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
+namespace MUD.Modules.SelectionBox.Renderer.Feature.Tests
 {
-    public sealed class SelectionBoxURPFeaturePixelTests
+    public sealed class SelectionBoxRendererFeaturePixelTests
     {
         [Test]
         public void WorldXZ_SinglePass_Golden_Pixels()
@@ -24,7 +24,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0, 0, 0, 0); cam.cullingMask = ~0;
 
             var go = new GameObject("PixelTestBox");
-            var r = go.AddComponent<URPSelectionBoxRenderer>();
+            var r = go.AddComponent<RendererFeatureSelectionBoxRenderer>();
             r.ConfigureWorld(cam, 0f);
             var style = SelectionBoxStyle.DefaultWorld; style.StrokeWidth = 0.1f;
             r.Apply(new SelectionBoxSnapshot
@@ -32,7 +32,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
                 Rect = new SelectionBoxRectData { State = SelectionBoxState.Dragging, Space = SelectionBoxSpace.WorldXZ, Rect = new Rect(-1f, -1f, 2f, 2f), PointerId = -1 },
                 Style = style, Layering = SelectionBoxLayering.Default,
             });
-            SelectionBoxURPFeature.Register(r); // P5 pixel test; not asserting OnEnable timing here
+            SelectionBoxRendererFeature.Register(r); // P5 pixel test; not asserting OnEnable timing here
 
             RenderTexture rt = null; Texture2D tex = null; var prev = RenderTexture.active;
             int nonzero = 0; Color center = default, outside = default;
@@ -48,7 +48,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
             finally
             {
                 RenderTexture.active = prev;
-                SelectionBoxURPFeature.Unregister(r);
+                SelectionBoxRendererFeature.Unregister(r);
                 if (tex != null) Object.DestroyImmediate(tex);
                 if (rt != null) { rt.Release(); Object.DestroyImmediate(rt); }
                 Object.DestroyImmediate(go); Object.DestroyImmediate(camGO);
@@ -122,7 +122,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0, 0, 0, 0); cam.cullingMask = ~0;
 
             var go = new GameObject("PixelTestRoundedDashBox");
-            var r = go.AddComponent<URPSelectionBoxRenderer>();
+            var r = go.AddComponent<RendererFeatureSelectionBoxRenderer>();
             r.ConfigureWorld(cam, 0f);
             var style = SelectionBoxStyle.DefaultWorld;
             style.FillEnabled = false;
@@ -143,7 +143,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
                 Rect = new SelectionBoxRectData { State = SelectionBoxState.Dragging, Space = SelectionBoxSpace.WorldXZ, Rect = new Rect(-2f, -2f, 4f, 4f), PointerId = -1 },
                 Style = style, Layering = SelectionBoxLayering.Default,
             });
-            SelectionBoxURPFeature.Register(r);
+            SelectionBoxRendererFeature.Register(r);
 
             RenderTexture rt = null; Texture2D tex = null; var prev = RenderTexture.active;
             int tested = 0, cornerTested = 0, mismatches = 0;
@@ -180,7 +180,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
             finally
             {
                 RenderTexture.active = prev;
-                SelectionBoxURPFeature.Unregister(r);
+                SelectionBoxRendererFeature.Unregister(r);
                 if (tex != null) Object.DestroyImmediate(tex);
                 if (rt != null) { rt.Release(); Object.DestroyImmediate(rt); }
                 Object.DestroyImmediate(go); Object.DestroyImmediate(camGO);

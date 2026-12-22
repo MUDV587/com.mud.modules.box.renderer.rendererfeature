@@ -1,13 +1,13 @@
-# MUD.Modules.SelectionBox.Render.URPFeature
+# MUD.Modules.SelectionBox.Renderer.Feature
 
-URP `ScriptableRendererFeature` backend. `URPSelectionBoxRenderer` feeds snapshots to `SelectionBoxURPFeature`, which draws each box with a single-pass quad in one command buffer.
+URP `ScriptableRendererFeature` backend. `RendererFeatureSelectionBoxRenderer` feeds snapshots to `SelectionBoxRendererFeature`, which draws each box with a single-pass quad in one command buffer.
 
 ![Demo](Documentation~/screenshot.png)
 
 ## Setup
 
-1. Add `SelectionBoxURPFeature` to your URP renderer asset.
-2. Add `URPSelectionBoxRenderer` next to your driver and set `targetCamera`.
+1. Add `SelectionBoxRendererFeature` to your URP renderer asset.
+2. Add `RendererFeatureSelectionBoxRenderer` next to your driver and set `targetCamera`.
 3. Optionally set `screenDistance` on the feature for `Screen` rects.
 
 ## Supported features
@@ -36,4 +36,4 @@ URP `ScriptableRendererFeature` backend. `URPSelectionBoxRenderer` feeds snapsho
 
 ## Sample
 
-`RenderURPFeatureDemo` toggles spaces, fill/stroke, line modes, corner radius, stroke offset, orders and dash animation on an orthographic camera. Apply `SelectionBoxURPFeature` to the renderer asset used by the scene camera.
+`RenderRendererFeatureDemo` toggles spaces, fill/stroke, line modes, corner radius, stroke offset, orders and dash animation on an orthographic camera. Apply `SelectionBoxRendererFeature` to the renderer asset used by the scene camera.

@@ -1,11 +1,11 @@
 using UnityEngine;
 
-namespace MUD.Modules.SelectionBox.Render.URPFeature
+namespace MUD.Modules.SelectionBox.Renderer.Feature
 {
-    /// <summary>Feeds a snapshot to <see cref="SelectionBoxURPFeature"/>. Rendering happens in a URP pass; no GameObjects are spawned.</summary>
+    /// <summary>Feeds a snapshot to <see cref="SelectionBoxRendererFeature"/>. Rendering happens in a URP pass; no GameObjects are spawned.</summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("MUD/SelectionBox/URP Feature Selection Box Renderer")]
-    public sealed class URPSelectionBoxRenderer : MonoBehaviour, ISelectionBoxRenderer, ISelectionBoxURPProvider, IWorldRectCapable, IScreenOverlayCapable, IStyleCapable, IDashAnimatedCapable, ISpriteLayeredCapable
+    public sealed class RendererFeatureSelectionBoxRenderer : MonoBehaviour, ISelectionBoxRenderer, ISelectionBoxRendererFeatureProvider, IWorldRectCapable, IScreenOverlayCapable, IStyleCapable, IDashAnimatedCapable, ISpriteLayeredCapable
     {
         [SerializeField] private Camera targetCamera;
         [SerializeField] private float worldY = 0f;
@@ -35,8 +35,8 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
         public float WorldY => worldY;
         public float AnimOffset => _animOffset;
 
-        private void OnEnable() => SelectionBoxURPFeature.Register(this);
-        private void OnDisable() => SelectionBoxURPFeature.Unregister(this);
+        private void OnEnable() => SelectionBoxRendererFeature.Register(this);
+        private void OnDisable() => SelectionBoxRendererFeature.Unregister(this);
 
         private void Update()
         {
@@ -62,6 +62,6 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
         public void SetLayering(SelectionBoxLayering layering) => _snapshot.Layering = layering;
         public void SetVisible(bool visible) => _visible = visible;
         public void Apply(in SelectionBoxSnapshot snapshot) { _snapshot = snapshot; _visible = snapshot.IsVisible; }
-        public void Dispose() { _visible = false; SelectionBoxURPFeature.Unregister(this); }
+        public void Dispose() { _visible = false; SelectionBoxRendererFeature.Unregister(this); }
     }
 }

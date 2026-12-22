@@ -3,9 +3,9 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace MUD.Modules.SelectionBox.Render.URPFeature
+namespace MUD.Modules.SelectionBox.Renderer.Feature
 {
-    public interface ISelectionBoxURPProvider
+    public interface ISelectionBoxRendererFeatureProvider
     {
         bool IsVisible { get; }
         SelectionBoxSnapshot Snapshot { get; }
@@ -16,7 +16,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
     }
 
     /// <summary>URP renderer feature drawing selection rects in one command buffer. Single-pass shader, one draw per box.</summary>
-    public sealed class SelectionBoxURPFeature : ScriptableRendererFeature
+    public sealed class SelectionBoxRendererFeature : ScriptableRendererFeature
     {
         [System.Serializable]
         public class Settings
@@ -30,16 +30,16 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
 
         public Settings settings = new Settings();
         private SelectionBoxURPPass _pass;
-        private static readonly List<ISelectionBoxURPProvider> Providers = new List<ISelectionBoxURPProvider>(4);
+        private static readonly List<ISelectionBoxRendererFeatureProvider> Providers = new List<ISelectionBoxRendererFeatureProvider>(4);
 
-        public static void Register(ISelectionBoxURPProvider provider)
+        public static void Register(ISelectionBoxRendererFeatureProvider provider)
         {
             if (provider == null || Providers.Contains(provider)) return;
             Providers.RemoveAll(p => p == null);
             Providers.Add(provider);
         }
 
-        public static void Unregister(ISelectionBoxURPProvider provider) => Providers.Remove(provider);
+        public static void Unregister(ISelectionBoxRendererFeatureProvider provider) => Providers.Remove(provider);
 
         public override void Create()
         {
@@ -62,7 +62,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
         private sealed class SelectionBoxURPPass : ScriptableRenderPass
         {
             private readonly Settings _settings;
-            private readonly List<ISelectionBoxURPProvider> _providers = new List<ISelectionBoxURPProvider>(4);
+            private readonly List<ISelectionBoxRendererFeatureProvider> _providers = new List<ISelectionBoxRendererFeatureProvider>(4);
             private readonly MaterialPropertyBlock _mpb = new MaterialPropertyBlock();
             private Mesh _mesh;
             private Material _material;
@@ -100,7 +100,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
                 _material = new Material(shader) { name = "SelectionBoxURP", hideFlags = HideFlags.HideAndDontSave };
             }
 
-            public void Setup(List<ISelectionBoxURPProvider> providers)
+            public void Setup(List<ISelectionBoxRendererFeatureProvider> providers)
             {
                 _providers.Clear();
                 _providers.AddRange(providers);

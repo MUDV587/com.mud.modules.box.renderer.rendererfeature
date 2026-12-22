@@ -7912,7 +7912,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Renderer: URPSelectionBoxRenderer
+  m_text: 'Renderer: RendererFeatureSelectionBoxRenderer
 
     Space: Screen
 
@@ -16502,7 +16502,7 @@ GameObject:
   - component: {fileID: 1414616784}
   - component: {fileID: 1414616783}
   m_Layer: 0
-  m_Name: URPFeatureDemoUI
+  m_Name: RendererFeatureDemoUI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

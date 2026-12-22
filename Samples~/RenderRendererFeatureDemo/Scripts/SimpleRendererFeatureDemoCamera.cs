@@ -2,7 +2,7 @@ using UnityEngine;
 namespace MUD.Modules.SelectionBox.Samples.RenderURPFeature {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Camera))]
-    public sealed class SimpleURPFeatureDemoCamera : MonoBehaviour {
+    public sealed class SimpleRendererFeatureDemoCamera : MonoBehaviour {
         [SerializeField] bool invertPan=false; [SerializeField] float zoomSpeed=8f; [SerializeField] float minOrthographicSize=2f; [SerializeField] float maxOrthographicSize=40f; [SerializeField] KeyCode resetKey=KeyCode.R;
         Camera _cam; Vector3 _lastMouse; bool _dragging; Vector3 _initialPos; float _initialSize; bool _hasInitial;
         void Awake(){ _cam=GetComponent<Camera>(); Cache(); Ensure(); }

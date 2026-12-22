@@ -2,9 +2,9 @@ using NUnit.Framework;
 using UnityEngine;
 using MUD.Modules.SelectionBox;
 
-namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
+namespace MUD.Modules.SelectionBox.Renderer.Feature.Tests
 {
-    public sealed class URPSelectionBoxRendererTests
+    public sealed class RendererFeatureSelectionBoxRendererTests
     {
         private static readonly SelectionBoxFeature[] Supported =
         {
@@ -19,8 +19,8 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
         [Test]
         public void IsSupported_And_Reports_URP_Feature_Set()
         {
-            var go = new GameObject("URPSelectionBoxRenderer");
-            var r = go.AddComponent<URPSelectionBoxRenderer>();
+            var go = new GameObject("RendererFeatureSelectionBoxRenderer");
+            var r = go.AddComponent<RendererFeatureSelectionBoxRenderer>();
             try
             {
                 Assert.IsTrue(r.IsSupported);
@@ -39,8 +39,8 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
         [Test]
         public void Visibility_Follows_Snapshot_And_SetVisible_Gate()
         {
-            var go = new GameObject("URPSelectionBoxRenderer");
-            var r = go.AddComponent<URPSelectionBoxRenderer>();
+            var go = new GameObject("RendererFeatureSelectionBoxRenderer");
+            var r = go.AddComponent<RendererFeatureSelectionBoxRenderer>();
             try
             {
                 var style = SelectionBoxStyle.DefaultScreen;
@@ -70,13 +70,13 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature.Tests
         [Test]
         public void Dispose_DoesNotDestroyHost_And_UnregistersProvider()
         {
-            var field = typeof(SelectionBoxURPFeature).GetField("Providers", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            var field = typeof(SelectionBoxRendererFeature).GetField("Providers", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
             var providers = (System.Collections.IList)field.GetValue(null);
-            var go = new GameObject("URPSelectionBoxRendererDisposeTest");
-            var r = go.AddComponent<URPSelectionBoxRenderer>();
+            var go = new GameObject("RendererFeatureSelectionBoxRendererDisposeTest");
+            var r = go.AddComponent<RendererFeatureSelectionBoxRenderer>();
             try
             {
-                typeof(URPSelectionBoxRenderer)
+                typeof(RendererFeatureSelectionBoxRenderer)
                     .GetMethod("OnEnable", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                     .Invoke(r, null);
                 r.Apply(new SelectionBoxSnapshot

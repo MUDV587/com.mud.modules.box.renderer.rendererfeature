@@ -4,12 +4,12 @@ using UnityEngine;
 using UnityEngine.UI;
 using MUD.Modules.SelectionBox;
 using MUD.Modules.SelectionBox.Input.Legacy;
-using MUD.Modules.SelectionBox.Render.URPFeature;
+using MUD.Modules.SelectionBox.Renderer.Feature;
 
 namespace MUD.Modules.SelectionBox.Samples.RenderURPFeature {
     [DisallowMultipleComponent]
-    public sealed class URPFeatureFeatureDemo : MonoBehaviour {
-        static Color Panel2=>URPFeatureDemoTheme.PanelSubtle; static Color TextMain=>URPFeatureDemoTheme.Text; static Color Accent=>URPFeatureDemoTheme.Accent;
+    public sealed class RendererFeatureDemo : MonoBehaviour {
+        static Color Panel2=>RendererFeatureDemoTheme.PanelSubtle; static Color TextMain=>RendererFeatureDemoTheme.Text; static Color Accent=>RendererFeatureDemoTheme.Accent;
 
         static readonly Color[] Swatches =
         {
@@ -29,8 +29,8 @@ namespace MUD.Modules.SelectionBox.Samples.RenderURPFeature {
         [SerializeField] TMP_Text stats;
         [SerializeField] Row[] rows;
         [SerializeField] SelectionBoxDriver driver;
-        [SerializeField] URPSelectionBoxRenderer liveRenderer;
-        [SerializeField] URPSelectionBoxRenderer[] anchoredRenderers;
+        [SerializeField] RendererFeatureSelectionBoxRenderer liveRenderer;
+        [SerializeField] RendererFeatureSelectionBoxRenderer[] anchoredRenderers;
         [SerializeField] int maxAnchors = 8;
 
         [SerializeField] SelectionBoxSpace space = SelectionBoxSpace.Screen;

@@ -1,6 +1,6 @@
 using UnityEngine;
 namespace MUD.Modules.SelectionBox.Samples.RenderURPFeature {
-    internal static class URPFeatureDemoTheme {
+    internal static class RendererFeatureDemoTheme {
         public static readonly Color Background = Hex("#FCFCFD");
         public static readonly Color PanelBackground = Hex("#F9F9FB");
         public static readonly Color PanelSubtle = Hex("#F1F3F5");
