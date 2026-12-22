@@ -11,6 +11,8 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
         SelectionBoxSnapshot Snapshot { get; }
         Camera TargetCamera { get; }
         float WorldY { get; }
+        /// <summary>Animated dash phase in StrokeSpace units, advanced on the CPU by the provider.</summary>
+        float AnimOffset { get; }
     }
 
     /// <summary>URP renderer feature drawing selection rects in one command buffer. Single-pass shader, one draw per box.</summary>
@@ -22,8 +24,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
             public RenderPassEvent passEvent = RenderPassEvent.AfterRenderingTransparents;
             [Tooltip("Optional material. Only its shader is used; properties are set per draw.")]
             public Material material;
-            [Tooltip("World-space Y of the XZ ground plane / screen distance for Screen rects.")]
-            public float worldY = 0f;
+            [Tooltip("Distance in front of the camera for Screen rects.")]
             public float screenDistance = 10f;
         }
 
@@ -33,7 +34,9 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
 
         public static void Register(ISelectionBoxURPProvider provider)
         {
-            if (provider != null && !Providers.Contains(provider)) Providers.Add(provider);
+            if (provider == null || Providers.Contains(provider)) return;
+            Providers.RemoveAll(p => p == null);
+            Providers.Add(provider);
         }
 
         public static void Unregister(ISelectionBoxURPProvider provider) => Providers.Remove(provider);
@@ -51,7 +54,10 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
             renderer.EnqueuePass(_pass);
         }
 
-        protected override void Dispose(bool disposing) => _pass?.Dispose();
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) _pass?.Dispose();
+        }
 
         private sealed class SelectionBoxURPPass : ScriptableRenderPass
         {
@@ -60,6 +66,7 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
             private readonly MaterialPropertyBlock _mpb = new MaterialPropertyBlock();
             private Mesh _mesh;
             private Material _material;
+            private Shader _fallbackShader;
             private CommandBuffer _cmd;
 
             public SelectionBoxURPPass(Settings settings) => _settings = settings;
@@ -72,9 +79,25 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
                 _mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
                 _mesh.RecalculateBounds();
 
-                var shader = _settings.material != null ? _settings.material.shader : Shader.Find(SelectionBoxMaterial.ShaderName);
-                _material = new Material(shader) { name = "SelectionBoxURP", hideFlags = HideFlags.HideAndDontSave };
+                var shader = _settings.material != null ? _settings.material.shader : null;
+                if (shader == null)
+                {
+                    var fallback = Resources.Load<Material>("SelectionBoxRect");
+                    shader = fallback != null ? fallback.shader : Shader.Find(SelectionBoxMaterial.ShaderName);
+                }
+                _fallbackShader = shader;
+                EnsureMaterial();
                 _cmd = new CommandBuffer { name = "SelectionBoxURP" };
+            }
+
+            /// <summary>Recreates the material when the settings' material or shader changes at runtime.</summary>
+            private void EnsureMaterial()
+            {
+                var shader = _settings.material != null ? _settings.material.shader : _fallbackShader;
+                if (shader == null) return;
+                if (_material != null && _material.shader == shader) return;
+                if (_material != null) Object.DestroyImmediate(_material);
+                _material = new Material(shader) { name = "SelectionBoxURP", hideFlags = HideFlags.HideAndDontSave };
             }
 
             public void Setup(List<ISelectionBoxURPProvider> providers)
@@ -85,8 +108,11 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
 
             public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)
             {
-                if (_providers.Count == 0) return;
+                if (_providers.Count == 0 || _mesh == null) return;
+                EnsureMaterial();
+                if (_material == null) return;
                 var cam = renderingData.cameraData.camera;
+                if (cam == null) return;
                 _cmd.Clear();
 
                 for (int i = 0; i < _providers.Count; i++)
@@ -96,52 +122,55 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
                     var snap = p.Snapshot;
                     if (!snap.IsVisible) continue;
                     if (p.TargetCamera != null && p.TargetCamera != cam) continue;
-                    DrawSnapshot(_cmd, cam, snap, p.WorldY);
+                    DrawSnapshot(_cmd, cam, snap, p.WorldY, p.AnimOffset);
                 }
 
-context.ExecuteCommandBuffer(_cmd);
+                context.ExecuteCommandBuffer(_cmd);
             }
 
-            private void DrawSnapshot(CommandBuffer cmd, Camera cam, SelectionBoxSnapshot snap, float worldY)
+            private void DrawSnapshot(CommandBuffer cmd, Camera cam, SelectionBoxSnapshot snap, float worldY, float animOffset)
             {
                 var rect = snap.Rect.Rect;
                 float w = Mathf.Max(SelectionBoxRenderMath.MinSize, rect.width);
                 float h = Mathf.Max(SelectionBoxRenderMath.MinSize, rect.height);
+                bool xz = snap.Rect.Space == SelectionBoxSpace.WorldXZ;
 
-                Matrix4x4 matrix;
-                Vector3 worldCenter;
-                float ppu;
+                if (xz)
+                {
+                    Vector3 center = new Vector3(rect.center.x, worldY, rect.center.y);
+                    Quaternion rot = Quaternion.Euler(90f, 0f, 0f);
+                    float ppu = SelectionBoxRenderMath.PixelsPerUnitOnXZ(cam, center);
+                    var resolved = SelectionBoxMaterial.Resolve(snap.Style, new Vector2(w, h), ppu, animOffset, false);
+                    float fillZ = worldY + snap.Layering.Fill.ZOffset;
+                    float outlineZ = worldY + snap.Layering.Outline.ZOffset;
 
-                if (snap.Rect.Space == SelectionBoxSpace.WorldXZ)
-                {
-                    float y = worldY + snap.Layering.Outline.ZOffset;
-                    worldCenter = new Vector3(rect.center.x, y, rect.center.y);
-                    // quad (local XY) rotated +90° about X to lie flat on world XZ
-                    matrix = Matrix4x4.TRS(worldCenter, Quaternion.Euler(90f, 0f, 0f), new Vector3(w, h, 1f));
-                    ppu = cam != null ? SelectionBoxRenderMath.PixelsPerUnitOnXZ(cam, worldCenter) : 1f;
-                }
-                else
-                {
-                    float dist = _settings.screenDistance;
-                    var bl = cam.ScreenToWorldPoint(new Vector3(rect.xMin, rect.yMin, dist));
-                    var tl = cam.ScreenToWorldPoint(new Vector3(rect.xMin, rect.yMax, dist));
-                    var tr = cam.ScreenToWorldPoint(new Vector3(rect.xMax, rect.yMax, dist));
-                    var br = cam.ScreenToWorldPoint(new Vector3(rect.xMax, rect.yMin, dist));
-                    worldCenter = (bl + tr) * 0.5f;
-                    var right = br - bl; var up = tl - bl;
-                    float width = Mathf.Max(SelectionBoxRenderMath.MinSize, right.magnitude);
-                    float height = Mathf.Max(SelectionBoxRenderMath.MinSize, up.magnitude);
-                    var rot = Quaternion.LookRotation(cam.transform.forward, up.sqrMagnitude > 1e-6f ? up.normalized : cam.transform.up);
-                    matrix = Matrix4x4.TRS(worldCenter, rot, new Vector3(width, height, 1f));
-                    w = width; h = height;
-                    ppu = SelectionBoxRenderMath.PixelsPerUnitFacingCamera(cam, worldCenter, dist);
+                    if (Mathf.Abs(fillZ - outlineZ) > 1e-6f)
+                    {
+                        // Separate layers: fill at Fill.ZOffset, stroke at Outline.ZOffset.
+                        Draw(cmd, new Vector3(rect.center.x, fillZ, rect.center.y), rot, new Vector3(w, h, 1f), resolved, 0f);
+                        Draw(cmd, new Vector3(rect.center.x, outlineZ, rect.center.y), rot, new Vector3(w, h, 1f), resolved, 1f);
+                    }
+                    else
+                    {
+                        Draw(cmd, new Vector3(rect.center.x, outlineZ, rect.center.y), rot, new Vector3(w, h, 1f), resolved, 2f);
+                    }
+                    return;
                 }
 
-                var resolved = SelectionBoxMaterial.Resolve(snap.Style, new Vector2(w, h), ppu);
+                float dist = Mathf.Max(0.01f, _settings.screenDistance);
+                var quad = SelectionBoxQuad.FromScreenRect(cam, rect, dist);
+                var rotation = quad.FacingRotation(cam);
+                float screenPpu = SelectionBoxRenderMath.PixelsPerUnitFacingCamera(cam, quad.Center, dist);
+                var screenResolved = SelectionBoxMaterial.Resolve(snap.Style, new Vector2(quad.Width, quad.Height), screenPpu, animOffset, true);
+                Draw(cmd, quad.Center, rotation, new Vector3(quad.Width, quad.Height, 1f), screenResolved, 2f);
+            }
+
+            private void Draw(CommandBuffer cmd, Vector3 position, Quaternion rotation, Vector3 scale,
+                in SelectionBoxMaterial.Resolved resolved, float mode)
+            {
                 _mpb.Clear();
-                SelectionBoxMaterial.Apply(_mpb, resolved, 2f); // single pass
-
-                cmd.DrawMesh(_mesh, matrix, _material, 0, 0, _mpb);
+                SelectionBoxMaterial.Apply(_mpb, resolved, mode);
+                cmd.DrawMesh(_mesh, Matrix4x4.TRS(position, rotation, scale), _material, 0, 0, _mpb);
             }
 
             public void Dispose()
@@ -154,6 +183,3 @@ context.ExecuteCommandBuffer(_cmd);
         }
     }
 }
-
-
-

@@ -15,21 +15,34 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
             SelectionBoxFeature.Fill | SelectionBoxFeature.Stroke |
             SelectionBoxFeature.CornerRadius | SelectionBoxFeature.DashedStroke |
             SelectionBoxFeature.AnimatedDash | SelectionBoxFeature.ScreenPixelStroke |
-            SelectionBoxFeature.WorldUnitStroke | SelectionBoxFeature.Layering | SelectionBoxFeature.StrokeOffset;
+            SelectionBoxFeature.WorldUnitStroke | SelectionBoxFeature.Layering |
+            SelectionBoxFeature.StrokeOffset | SelectionBoxFeature.DashShape;
 
         private SelectionBoxSnapshot _snapshot;
         private bool _visible;
+        private float _animOffset;
 
+        private bool IsCurrentlyVisible => _visible && _snapshot.IsVisible;
+
+        // Always true: the URP renderer feature is optional. Without it in the renderer asset
+        // nothing draws, and there is no reliable runtime check for that from here.
         public bool IsSupported => true;
-        public bool IsVisible => _visible;
+        public bool IsVisible => IsCurrentlyVisible;
         public bool Supports(SelectionBoxFeature feature) => (Features & feature) == feature;
 
         public SelectionBoxSnapshot Snapshot => _snapshot;
         public Camera TargetCamera => targetCamera;
         public float WorldY => worldY;
+        public float AnimOffset => _animOffset;
 
         private void OnEnable() => SelectionBoxURPFeature.Register(this);
         private void OnDisable() => SelectionBoxURPFeature.Unregister(this);
+
+        private void Update()
+        {
+            if (!IsCurrentlyVisible) return;
+            SelectionBoxRenderMath.AdvanceDash(ref _animOffset, _snapshot.Style);
+        }
 
         public void ConfigureWorld(Camera worldCamera, float worldY = 0f) { targetCamera = worldCamera; this.worldY = worldY; }
         public void ConfigureScreenOverlay(Canvas canvas)
@@ -49,8 +62,6 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
         public void SetLayering(SelectionBoxLayering layering) => _snapshot.Layering = layering;
         public void SetVisible(bool visible) => _visible = visible;
         public void Apply(in SelectionBoxSnapshot snapshot) { _snapshot = snapshot; _visible = snapshot.IsVisible; }
-        public void Dispose() { if (this != null) Destroy(gameObject); }
+        public void Dispose() { _visible = false; SelectionBoxURPFeature.Unregister(this); }
     }
 }
-
-
