@@ -1,19 +1,19 @@
 using NUnit.Framework;
 using UnityEngine;
-using MUD.Modules.SelectionBox;
+using MUD.Modules.Box;
 
-namespace MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests
+namespace MUD.Modules.Box.Renderer.RendererFeature.Tests
 {
     public sealed class RendererFeatureSelectionBoxRendererTests
     {
-        private static readonly SelectionBoxFeature[] Supported =
+        private static readonly BoxFeature[] Supported =
         {
-            SelectionBoxFeature.Screen, SelectionBoxFeature.WorldXZ,
-            SelectionBoxFeature.Fill, SelectionBoxFeature.Stroke,
-            SelectionBoxFeature.CornerRadius, SelectionBoxFeature.DashedStroke,
-            SelectionBoxFeature.AnimatedDash, SelectionBoxFeature.ScreenPixelStroke,
-            SelectionBoxFeature.WorldUnitStroke, SelectionBoxFeature.Layering,
-            SelectionBoxFeature.StrokeOffset, SelectionBoxFeature.DashShape,
+            BoxFeature.Screen, BoxFeature.WorldXZ,
+            BoxFeature.Fill, BoxFeature.Stroke,
+            BoxFeature.CornerRadius, BoxFeature.DashedStroke,
+            BoxFeature.AnimatedDash, BoxFeature.ScreenPixelStroke,
+            BoxFeature.WorldUnitStroke, BoxFeature.Layering,
+            BoxFeature.StrokeOffset, BoxFeature.DashShape,
         };
 
         [Test]
@@ -24,14 +24,14 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests
             try
             {
                 Assert.IsTrue(r.IsSupported);
-                foreach (SelectionBoxFeature f in System.Enum.GetValues(typeof(SelectionBoxFeature)))
+                foreach (BoxFeature f in System.Enum.GetValues(typeof(BoxFeature)))
                 {
-                    if (f == SelectionBoxFeature.None) continue;
+                    if (f == BoxFeature.None) continue;
                     bool want = System.Array.IndexOf(Supported, f) >= 0;
                     Assert.AreEqual(want, r.Supports(f), f.ToString());
                 }
 
-                Assert.IsTrue(r.Supports(SelectionBoxFeature.Screen | SelectionBoxFeature.WorldXZ | SelectionBoxFeature.Fill | SelectionBoxFeature.Stroke));
+                Assert.IsTrue(r.Supports(BoxFeature.Screen | BoxFeature.WorldXZ | BoxFeature.Fill | BoxFeature.Stroke));
             }
             finally { Object.DestroyImmediate(go); }
         }
@@ -43,14 +43,14 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests
             var r = go.AddComponent<RendererFeatureSelectionBoxRenderer>();
             try
             {
-                var style = SelectionBoxStyle.DefaultScreen;
-                var visible = new SelectionBoxSnapshot
+                var style = BoxStyle.DefaultScreen;
+                var visible = new BoxSnapshot
                 {
-                    Rect = new SelectionBoxRectData { State = SelectionBoxState.Dragging, Space = SelectionBoxSpace.Screen, Rect = new Rect(0f, 0f, 10f, 10f) },
+                    Rect = new BoxRectData { State = BoxState.Dragging, Space = BoxSpace.Screen, Rect = new Rect(0f, 0f, 10f, 10f) },
                     Style = style,
-                    Layering = SelectionBoxLayering.Default,
+                    Layering = BoxLayering.Default,
                 };
-                var hidden = SelectionBoxSnapshot.Hidden;
+                var hidden = BoxSnapshot.Hidden;
 
                 Assert.IsFalse(r.IsVisible);
                 r.Apply(visible);
@@ -79,11 +79,11 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests
                 typeof(RendererFeatureSelectionBoxRenderer)
                     .GetMethod("OnEnable", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                     .Invoke(r, null);
-                r.Apply(new SelectionBoxSnapshot
+                r.Apply(new BoxSnapshot
                 {
-                    Rect = new SelectionBoxRectData { State = SelectionBoxState.Dragging, Space = SelectionBoxSpace.Screen, Rect = new Rect(0f, 0f, 10f, 10f) },
-                    Style = SelectionBoxStyle.DefaultScreen,
-                    Layering = SelectionBoxLayering.Default,
+                    Rect = new BoxRectData { State = BoxState.Dragging, Space = BoxSpace.Screen, Rect = new Rect(0f, 0f, 10f, 10f) },
+                    Style = BoxStyle.DefaultScreen,
+                    Layering = BoxLayering.Default,
                 });
                 Assert.IsTrue(r.IsVisible);
                 Assert.IsTrue(providers.Contains(r));

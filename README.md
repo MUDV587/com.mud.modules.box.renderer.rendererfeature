@@ -1,4 +1,4 @@
-# MUD.Modules.SelectionBox.Renderer.RendererFeature
+# MUD.Modules.Box.Renderer.RendererFeature
 
 URP `ScriptableRendererFeature` backend. `RendererFeatureSelectionBoxRenderer` feeds snapshots to `SelectionBoxRendererFeature`, which draws each box with a single-pass quad in one command buffer.
 
@@ -24,13 +24,13 @@ URP `ScriptableRendererFeature` backend. `RendererFeatureSelectionBoxRenderer` f
 | `Dotted` | Yes | Dash length = stroke width, gap = 1.5 × stroke width. |
 | `DashShape` | Yes | `Basic` and `Rounded`. |
 | `StrokeOffset` | Yes | Fill edge offset from the stroke's inner edge. |
-| `AnimatedDash` | Yes | CPU-advanced via `SelectionBoxRenderMath.AdvanceDash` (`DeltaTime`, `UnscaledDeltaTime`, `Manual`; negative speed reverses). Phase comes from a shared clock, so all boxes animate in sync. |
+| `AnimatedDash` | Yes | CPU-advanced via `BoxRenderMath.AdvanceDash` (`DeltaTime`, `UnscaledDeltaTime`, `Manual`; negative speed reverses). Phase comes from a shared clock, so all boxes animate in sync. |
 | `Layering` | Partial | `WorldXZ`: independent Fill/Outline ZOffset (two draws when they differ). Sorting layer/order do not apply inside a single URP pass. `Screen`: ZOffset does not apply. |
 
 ## Notes and limits
 
 - Only the configured `targetCamera` draws; a null `targetCamera` draws on every camera.
-- `SelectionBoxMaterial.Resolve` converts style values to rect units; dash phase is passed per draw in a `MaterialPropertyBlock`.
+- `BoxMaterial.Resolve` converts style values to rect units; dash phase is passed per draw in a `MaterialPropertyBlock`.
 - The feature creates its own hidden material from `settings.material`, the shader package's `Resources/SelectionBoxRect` fallback, or `Shader.Find("MUD/SelectionBox/Rect")`. It does not modify the material asset.
 - Visibility: `Apply` sets visibility from `snapshot.IsVisible`. `SetVisible(false)` hides until the next `Apply`; `SetVisible(true)` cannot show a hidden snapshot.
 

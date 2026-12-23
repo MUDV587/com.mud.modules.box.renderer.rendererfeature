@@ -1,8 +1,8 @@
 {
-  "name": "MUD.Modules.SelectionBox.Renderer.RendererFeature",
-  "rootNamespace": "MUD.Modules.SelectionBox.Renderer.RendererFeature",
+  "name": "MUD.Modules.Box.Renderer.RendererFeature",
+  "rootNamespace": "MUD.Modules.Box.Renderer.RendererFeature",
   "references": [
-    "MUD.Modules.SelectionBox.Core",
+    "MUD.Modules.Box.Core",
     "Unity.RenderPipelines.Universal.Runtime",
     "Unity.RenderPipelines.Core.Runtime"
   ],

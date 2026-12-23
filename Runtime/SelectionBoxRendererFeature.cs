@@ -3,12 +3,12 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
+namespace MUD.Modules.Box.Renderer.RendererFeature
 {
-    public interface ISelectionBoxRendererFeatureProvider
+    public interface IBoxRendererFeatureProvider
     {
         bool IsVisible { get; }
-        SelectionBoxSnapshot Snapshot { get; }
+        BoxSnapshot Snapshot { get; }
         Camera TargetCamera { get; }
         float WorldY { get; }
         /// <summary>Animated dash phase in StrokeSpace units, advanced on the CPU by the provider.</summary>
@@ -30,16 +30,16 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
 
         public Settings settings = new Settings();
         private SelectionBoxURPPass _pass;
-        private static readonly List<ISelectionBoxRendererFeatureProvider> Providers = new List<ISelectionBoxRendererFeatureProvider>(4);
+        private static readonly List<IBoxRendererFeatureProvider> Providers = new List<IBoxRendererFeatureProvider>(4);
 
-        public static void Register(ISelectionBoxRendererFeatureProvider provider)
+        public static void Register(IBoxRendererFeatureProvider provider)
         {
             if (provider == null || Providers.Contains(provider)) return;
             Providers.RemoveAll(p => p == null);
             Providers.Add(provider);
         }
 
-        public static void Unregister(ISelectionBoxRendererFeatureProvider provider) => Providers.Remove(provider);
+        public static void Unregister(IBoxRendererFeatureProvider provider) => Providers.Remove(provider);
 
         public override void Create()
         {
@@ -62,7 +62,7 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
         private sealed class SelectionBoxURPPass : ScriptableRenderPass
         {
             private readonly Settings _settings;
-            private readonly List<ISelectionBoxRendererFeatureProvider> _providers = new List<ISelectionBoxRendererFeatureProvider>(4);
+            private readonly List<IBoxRendererFeatureProvider> _providers = new List<IBoxRendererFeatureProvider>(4);
             private readonly MaterialPropertyBlock _mpb = new MaterialPropertyBlock();
             private Mesh _mesh;
             private Material _material;
@@ -83,7 +83,7 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
                 if (shader == null)
                 {
                     var fallback = Resources.Load<Material>("SelectionBoxRect");
-                    shader = fallback != null ? fallback.shader : Shader.Find(SelectionBoxMaterial.ShaderName);
+                    shader = fallback != null ? fallback.shader : Shader.Find(BoxMaterial.ShaderName);
                 }
                 _fallbackShader = shader;
                 EnsureMaterial();
@@ -100,7 +100,7 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
                 _material = new Material(shader) { name = "SelectionBoxURP", hideFlags = HideFlags.HideAndDontSave };
             }
 
-            public void Setup(List<ISelectionBoxRendererFeatureProvider> providers)
+            public void Setup(List<IBoxRendererFeatureProvider> providers)
             {
                 _providers.Clear();
                 _providers.AddRange(providers);
@@ -128,19 +128,19 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
                 context.ExecuteCommandBuffer(_cmd);
             }
 
-            private void DrawSnapshot(CommandBuffer cmd, Camera cam, SelectionBoxSnapshot snap, float worldY, float animOffset)
+            private void DrawSnapshot(CommandBuffer cmd, Camera cam, BoxSnapshot snap, float worldY, float animOffset)
             {
                 var rect = snap.Rect.Rect;
-                float w = Mathf.Max(SelectionBoxRenderMath.MinSize, rect.width);
-                float h = Mathf.Max(SelectionBoxRenderMath.MinSize, rect.height);
-                bool xz = snap.Rect.Space == SelectionBoxSpace.WorldXZ;
+                float w = Mathf.Max(BoxRenderMath.MinSize, rect.width);
+                float h = Mathf.Max(BoxRenderMath.MinSize, rect.height);
+                bool xz = snap.Rect.Space == BoxSpace.WorldXZ;
 
                 if (xz)
                 {
                     Vector3 center = new Vector3(rect.center.x, worldY, rect.center.y);
                     Quaternion rot = Quaternion.Euler(90f, 0f, 0f);
-                    float ppu = SelectionBoxRenderMath.PixelsPerUnitOnXZ(cam, center);
-                    var resolved = SelectionBoxMaterial.Resolve(snap.Style, new Vector2(w, h), ppu, animOffset, false);
+                    float ppu = BoxRenderMath.PixelsPerUnitOnXZ(cam, center);
+                    var resolved = BoxMaterial.Resolve(snap.Style, new Vector2(w, h), ppu, animOffset, false);
                     float fillZ = worldY + snap.Layering.Fill.ZOffset;
                     float outlineZ = worldY + snap.Layering.Outline.ZOffset;
 
@@ -158,18 +158,18 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
                 }
 
                 float dist = Mathf.Max(0.01f, _settings.screenDistance);
-                var quad = SelectionBoxQuad.FromScreenRect(cam, rect, dist);
+                var quad = BoxQuad.FromScreenRect(cam, rect, dist);
                 var rotation = quad.FacingRotation(cam);
-                float screenPpu = SelectionBoxRenderMath.PixelsPerUnitFacingCamera(cam, quad.Center, dist);
-                var screenResolved = SelectionBoxMaterial.Resolve(snap.Style, new Vector2(quad.Width, quad.Height), screenPpu, animOffset, true);
+                float screenPpu = BoxRenderMath.PixelsPerUnitFacingCamera(cam, quad.Center, dist);
+                var screenResolved = BoxMaterial.Resolve(snap.Style, new Vector2(quad.Width, quad.Height), screenPpu, animOffset, true);
                 Draw(cmd, quad.Center, rotation, new Vector3(quad.Width, quad.Height, 1f), screenResolved, 2f);
             }
 
             private void Draw(CommandBuffer cmd, Vector3 position, Quaternion rotation, Vector3 scale,
-                in SelectionBoxMaterial.Resolved resolved, float mode)
+                in BoxMaterial.Resolved resolved, float mode)
             {
                 _mpb.Clear();
-                SelectionBoxMaterial.Apply(_mpb, resolved, mode);
+                BoxMaterial.Apply(_mpb, resolved, mode);
                 cmd.DrawMesh(_mesh, Matrix4x4.TRS(position, rotation, scale), _material, 0, 0, _mpb);
             }
 

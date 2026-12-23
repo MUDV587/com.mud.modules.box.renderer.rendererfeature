@@ -1,24 +1,24 @@
 using UnityEngine;
 
-namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
+namespace MUD.Modules.Box.Renderer.RendererFeature
 {
     /// <summary>Feeds a snapshot to <see cref="SelectionBoxRendererFeature"/>. Rendering happens in a URP pass; no GameObjects are spawned.</summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("MUD/SelectionBox/URP Feature Selection Box Renderer")]
-    public sealed class RendererFeatureSelectionBoxRenderer : MonoBehaviour, ISelectionBoxRenderer, ISelectionBoxRendererFeatureProvider, IWorldRectCapable, IScreenOverlayCapable, IStyleCapable, IDashAnimatedCapable, ISpriteLayeredCapable
+    public sealed class RendererFeatureSelectionBoxRenderer : MonoBehaviour, IBoxRenderer, IBoxRendererFeatureProvider, IWorldRectCapable, IScreenOverlayCapable, IStyleCapable, IDashAnimatedCapable, ISpriteLayeredCapable
     {
         [SerializeField] private Camera targetCamera;
         [SerializeField] private float worldY = 0f;
 
-        private const SelectionBoxFeature Features =
-            SelectionBoxFeature.Screen | SelectionBoxFeature.WorldXZ |
-            SelectionBoxFeature.Fill | SelectionBoxFeature.Stroke |
-            SelectionBoxFeature.CornerRadius | SelectionBoxFeature.DashedStroke |
-            SelectionBoxFeature.AnimatedDash | SelectionBoxFeature.ScreenPixelStroke |
-            SelectionBoxFeature.WorldUnitStroke | SelectionBoxFeature.Layering |
-            SelectionBoxFeature.StrokeOffset | SelectionBoxFeature.DashShape;
+        private const BoxFeature Features =
+            BoxFeature.Screen | BoxFeature.WorldXZ |
+            BoxFeature.Fill | BoxFeature.Stroke |
+            BoxFeature.CornerRadius | BoxFeature.DashedStroke |
+            BoxFeature.AnimatedDash | BoxFeature.ScreenPixelStroke |
+            BoxFeature.WorldUnitStroke | BoxFeature.Layering |
+            BoxFeature.StrokeOffset | BoxFeature.DashShape;
 
-        private SelectionBoxSnapshot _snapshot;
+        private BoxSnapshot _snapshot;
         private bool _visible;
         private float _animOffset;
 
@@ -28,9 +28,9 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
         // nothing draws, and there is no reliable runtime check for that from here.
         public bool IsSupported => true;
         public bool IsVisible => IsCurrentlyVisible;
-        public bool Supports(SelectionBoxFeature feature) => (Features & feature) == feature;
+        public bool Supports(BoxFeature feature) => (Features & feature) == feature;
 
-        public SelectionBoxSnapshot Snapshot => _snapshot;
+        public BoxSnapshot Snapshot => _snapshot;
         public Camera TargetCamera => targetCamera;
         public float WorldY => worldY;
         public float AnimOffset => _animOffset;
@@ -41,7 +41,7 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
         private void Update()
         {
             if (!IsCurrentlyVisible) return;
-            SelectionBoxRenderMath.AdvanceDash(ref _animOffset, _snapshot.Style);
+            BoxRenderMath.AdvanceDash(ref _animOffset, _snapshot.Style);
         }
 
         public void ConfigureWorld(Camera worldCamera, float worldY = 0f) { targetCamera = worldCamera; this.worldY = worldY; }
@@ -51,7 +51,7 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
             { targetCamera = canvas.worldCamera; }
         }
 
-        public void SetStyle(SelectionBoxStyle style) { _snapshot.Style = style; }
+        public void SetStyle(BoxStyle style) { _snapshot.Style = style; }
         public void SetDashAnimation(bool enabled, float speed, float direction, DashTimeSource timeSource)
         {
             var s = _snapshot.Style;
@@ -59,9 +59,9 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
             s.DashDirection = direction == 0f ? 1f : direction; s.DashTimeSource = timeSource;
             _snapshot.Style = s;
         }
-        public void SetLayering(SelectionBoxLayering layering) => _snapshot.Layering = layering;
+        public void SetLayering(BoxLayering layering) => _snapshot.Layering = layering;
         public void SetVisible(bool visible) => _visible = visible;
-        public void Apply(in SelectionBoxSnapshot snapshot) { _snapshot = snapshot; _visible = snapshot.IsVisible; }
+        public void Apply(in BoxSnapshot snapshot) { _snapshot = snapshot; _visible = snapshot.IsVisible; }
         public void Dispose() { _visible = false; SelectionBoxRendererFeature.Unregister(this); }
     }
 }

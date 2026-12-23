@@ -2,9 +2,9 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using MUD.Modules.SelectionBox;
+using MUD.Modules.Box;
 
-namespace MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests
+namespace MUD.Modules.Box.Renderer.RendererFeature.Tests
 {
     public sealed class SelectionBoxRendererFeaturePixelTests
     {
@@ -26,11 +26,11 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests
             var go = new GameObject("PixelTestBox");
             var r = go.AddComponent<RendererFeatureSelectionBoxRenderer>();
             r.ConfigureWorld(cam, 0f);
-            var style = SelectionBoxStyle.DefaultWorld; style.StrokeWidth = 0.1f;
-            r.Apply(new SelectionBoxSnapshot
+            var style = BoxStyle.DefaultWorld; style.StrokeWidth = 0.1f;
+            r.Apply(new BoxSnapshot
             {
-                Rect = new SelectionBoxRectData { State = SelectionBoxState.Dragging, Space = SelectionBoxSpace.WorldXZ, Rect = new Rect(-1f, -1f, 2f, 2f), PointerId = -1 },
-                Style = style, Layering = SelectionBoxLayering.Default,
+                Rect = new BoxRectData { State = BoxState.Dragging, Space = BoxSpace.WorldXZ, Rect = new Rect(-1f, -1f, 2f, 2f), PointerId = -1 },
+                Style = style, Layering = BoxLayering.Default,
             });
             SelectionBoxRendererFeature.Register(r); // P5 pixel test; not asserting OnEnable timing here
 
@@ -124,7 +124,7 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests
             var go = new GameObject("PixelTestRoundedDashBox");
             var r = go.AddComponent<RendererFeatureSelectionBoxRenderer>();
             r.ConfigureWorld(cam, 0f);
-            var style = SelectionBoxStyle.DefaultWorld;
+            var style = BoxStyle.DefaultWorld;
             style.FillEnabled = false;
             style.StrokeEnabled = true;
             style.StrokeColor = Color.white;
@@ -132,16 +132,16 @@ namespace MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests
             style.StrokeSpace = StrokeSpace.WorldUnits;
             style.StrokeWidth = 0.25f;
             style.CornerRadius = 1f;
-            style.LineMode = SelectionBoxLineMode.Dashed;
+            style.LineMode = BoxLineMode.Dashed;
             style.DashLength = 0.8f;
             style.GapLength = 0.4f;
             style.DashScale = 1f;
             style.DashOffset = 0f;
             style.DashShape = DashShape.Basic;
-            r.Apply(new SelectionBoxSnapshot
+            r.Apply(new BoxSnapshot
             {
-                Rect = new SelectionBoxRectData { State = SelectionBoxState.Dragging, Space = SelectionBoxSpace.WorldXZ, Rect = new Rect(-2f, -2f, 4f, 4f), PointerId = -1 },
-                Style = style, Layering = SelectionBoxLayering.Default,
+                Rect = new BoxRectData { State = BoxState.Dragging, Space = BoxSpace.WorldXZ, Rect = new Rect(-2f, -2f, 4f, 4f), PointerId = -1 },
+                Style = style, Layering = BoxLayering.Default,
             });
             SelectionBoxRendererFeature.Register(r);
 
