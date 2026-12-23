@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using MUD.Modules.SelectionBox;
 
-namespace MUD.Modules.SelectionBox.Renderer.Feature.Tests
+namespace MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests
 {
     public sealed class SelectionBoxRendererFeaturePixelTests
     {

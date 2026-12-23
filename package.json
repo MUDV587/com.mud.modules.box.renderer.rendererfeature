@@ -1,7 +1,7 @@
 {
-  "name": "com.mud.modules.selectionbox.renderer.feature",
+  "name": "com.mud.modules.selectionbox.renderer.rendererfeature",
   "version": "0.1.0",
-  "displayName": "MUD.Modules.SelectionBox.Renderer.Feature",
+  "displayName": "MUD.Modules.SelectionBox.Renderer.RendererFeature",
   "description": "URP RendererFeature-based SelectionBox renderer for camera overlay passes.",
   "unity": "2022.3",
   "license": "MIT",
@@ -13,8 +13,8 @@
   "author": { "name": "MUD", "email": "1071458987@qq.com", "url": "https://github.com/MUDV587" },
   "samples": [
     {
-      "displayName": "MUD.Modules.SelectionBox.Renderer.Feature Demo",
-      "description": "Feature demo for MUD.Modules.SelectionBox.Renderer.Feature. Use with SelectionBox core driver/input/renderer setup.",
+      "displayName": "MUD.Modules.SelectionBox.Renderer.RendererFeature Demo",
+      "description": "Feature demo for MUD.Modules.SelectionBox.Renderer.RendererFeature. Use with SelectionBox core driver/input/renderer setup.",
       "path": "Samples~/RenderRendererFeatureDemo"
     }
   ]

@@ -1,3 +1,3 @@
-# com.mud.modules.selectionbox.renderer.feature Demo
+# com.mud.modules.selectionbox.input.inputsystem Demo
 
-Renders a SelectionBox using this backend. Left-drag on the scene to draw selections (up to 8 stay visible at once); use Clear to remove them. Adjust rect/style parameters in the right panel to inspect rendering details and capabilities.
+Demonstrates SelectionBox input interaction for this input backend. Drag LMB to select, RMB/Esc to cancel. Status and events are shown in the right panel.

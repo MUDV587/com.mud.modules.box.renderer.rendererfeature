@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using MUD.Modules.SelectionBox;
 using MUD.Modules.SelectionBox.Input.Legacy;
-using MUD.Modules.SelectionBox.Renderer.Feature;
+using MUD.Modules.SelectionBox.Renderer.RendererFeature;
 
 namespace MUD.Modules.SelectionBox.Samples.RenderURPFeature {
     [DisallowMultipleComponent]

@@ -2,7 +2,7 @@ using NUnit.Framework;
 using UnityEngine;
 using MUD.Modules.SelectionBox;
 
-namespace MUD.Modules.SelectionBox.Renderer.Feature.Tests
+namespace MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests
 {
     public sealed class RendererFeatureSelectionBoxRendererTests
     {

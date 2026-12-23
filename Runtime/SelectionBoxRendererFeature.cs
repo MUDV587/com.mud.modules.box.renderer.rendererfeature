@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace MUD.Modules.SelectionBox.Renderer.Feature
+namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
 {
     public interface ISelectionBoxRendererFeatureProvider
     {

@@ -1,9 +1,9 @@
 {
-    "name": "MUD.Modules.SelectionBox.Renderer.Feature.Tests",
-    "rootNamespace": "MUD.Modules.SelectionBox.Renderer.Feature.Tests",
+    "name": "MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests",
+    "rootNamespace": "MUD.Modules.SelectionBox.Renderer.RendererFeature.Tests",
     "references": [
         "MUD.Modules.SelectionBox.Core",
-        "MUD.Modules.SelectionBox.Renderer.Feature",
+        "MUD.Modules.SelectionBox.Renderer.RendererFeature",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Unity.RenderPipelines.Universal.Runtime",

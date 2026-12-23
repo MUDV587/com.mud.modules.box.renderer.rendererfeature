@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MUD.Modules.SelectionBox.Renderer.Feature
+namespace MUD.Modules.SelectionBox.Renderer.RendererFeature
 {
     /// <summary>Feeds a snapshot to <see cref="SelectionBoxRendererFeature"/>. Rendering happens in a URP pass; no GameObjects are spawned.</summary>
     [DisallowMultipleComponent]

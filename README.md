@@ -1,4 +1,4 @@
-# MUD.Modules.SelectionBox.Renderer.Feature
+# MUD.Modules.SelectionBox.Renderer.RendererFeature
 
 URP `ScriptableRendererFeature` backend. `RendererFeatureSelectionBoxRenderer` feeds snapshots to `SelectionBoxRendererFeature`, which draws each box with a single-pass quad in one command buffer.
 
