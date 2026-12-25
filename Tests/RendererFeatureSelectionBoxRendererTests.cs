@@ -67,6 +67,58 @@ namespace MUD.Modules.Box.Renderer.RendererFeature.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
+        private sealed class StaleProvider : ScriptableObject, IBoxRendererFeatureProvider
+        {
+            public bool IsVisible => true;
+            public BoxSnapshot Snapshot => new BoxSnapshot
+            {
+                Rect = new BoxRectData { State = BoxState.Dragging, Space = BoxSpace.Screen, Rect = new Rect(0f, 0f, 10f, 10f) },
+                Style = BoxStyle.DefaultScreen,
+                Layering = BoxLayering.Default,
+            };
+            public Camera TargetCamera => null;
+            public float WorldY => 0f;
+            public float AnimOffset => 0f;
+        }
+
+        [Test]
+        public void Register_Prunes_Destroyed_Providers()
+        {
+            var field = typeof(SelectionBoxRendererFeature).GetField("Providers", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            var providers = (System.Collections.IList)field.GetValue(null);
+            var stale = ScriptableObject.CreateInstance<StaleProvider>();
+            var go = new GameObject("RendererFeatureSelectionBoxRendererStaleProviderTest");
+            var live = go.AddComponent<RendererFeatureSelectionBoxRenderer>();
+            try
+            {
+                SelectionBoxRendererFeature.Register(stale);
+                Object.DestroyImmediate(stale); // no OnDisable on the fake provider: stays in the static list
+
+                SelectionBoxRendererFeature.Register(live);
+
+                int alive = 0;
+                bool hasDestroyed = false;
+                foreach (var p in providers)
+                {
+                    if (p == null) continue;
+                    if (p is Object unityObject && unityObject == null) { hasDestroyed = true; continue; }
+                    alive++;
+                }
+                Assert.IsFalse(hasDestroyed, "destroyed providers must be pruned from the static registry");
+                Assert.GreaterOrEqual(alive, 1);
+            }
+            finally
+            {
+                for (int i = providers.Count - 1; i >= 0; i--)
+                {
+                    var p = providers[i];
+                    if (ReferenceEquals(p, live) || ReferenceEquals(p, stale) || p is Object o && o == null)
+                        providers.RemoveAt(i);
+                }
+                Object.DestroyImmediate(go);
+            }
+        }
+
         [Test]
         public void Dispose_DoesNotDestroyHost_And_UnregistersProvider()
         {

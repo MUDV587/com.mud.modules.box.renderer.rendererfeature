@@ -34,22 +34,35 @@ namespace MUD.Modules.Box.Renderer.RendererFeature
 
         public static void Register(IBoxRendererFeatureProvider provider)
         {
-            if (provider == null || Providers.Contains(provider)) return;
-            Providers.RemoveAll(p => p == null);
-            Providers.Add(provider);
+            if (!IsAlive(provider)) return;
+            Providers.RemoveAll(p => !IsAlive(p));
+            if (!Providers.Contains(provider)) Providers.Add(provider);
         }
 
-        public static void Unregister(IBoxRendererFeatureProvider provider) => Providers.Remove(provider);
+        public static void Unregister(IBoxRendererFeatureProvider provider)
+        {
+            if (provider != null) Providers.Remove(provider);
+        }
+
+        // Providers are UnityEngine.Object components; the interface's == does not use Unity's
+        // destroyed-object overload, so a destroyed provider must be detected explicitly
+        // (e.g. when domain reload is disabled and the static list survives a play session).
+        private static bool IsAlive(IBoxRendererFeatureProvider provider)
+            => provider != null && (!(provider is Object unityObject) || unityObject != null);
 
         public override void Create()
         {
+            _pass?.Dispose();
             _pass = new SelectionBoxURPPass(settings) { renderPassEvent = settings.passEvent };
             _pass.Initialize();
         }
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
         {
+            if (_pass == null) return;
+            Providers.RemoveAll(p => !IsAlive(p));
             if (Providers.Count == 0) return;
+            _pass.renderPassEvent = settings.passEvent;
             _pass.Setup(Providers);
             renderer.EnqueuePass(_pass);
         }
@@ -94,7 +107,12 @@ namespace MUD.Modules.Box.Renderer.RendererFeature
             private void EnsureMaterial()
             {
                 var shader = _settings.material != null ? _settings.material.shader : _fallbackShader;
-                if (shader == null) return;
+                if (shader == null)
+                {
+                    if (_material != null) Object.DestroyImmediate(_material);
+                    _material = null;
+                    return;
+                }
                 if (_material != null && _material.shader == shader) return;
                 if (_material != null) Object.DestroyImmediate(_material);
                 _material = new Material(shader) { name = "SelectionBoxURP", hideFlags = HideFlags.HideAndDontSave };
@@ -118,7 +136,7 @@ namespace MUD.Modules.Box.Renderer.RendererFeature
                 for (int i = 0; i < _providers.Count; i++)
                 {
                     var p = _providers[i];
-                    if (p == null || !p.IsVisible) continue;
+                    if (!IsAlive(p) || !p.IsVisible) continue;
                     var snap = p.Snapshot;
                     if (!snap.IsVisible) continue;
                     if (p.TargetCamera != null && p.TargetCamera != cam) continue;

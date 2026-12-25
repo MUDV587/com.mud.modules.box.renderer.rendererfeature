@@ -1,14 +1,50 @@
 # MUD.Modules.Box.Renderer.RendererFeature
 
-URP `ScriptableRendererFeature` backend. `RendererFeatureSelectionBoxRenderer` feeds snapshots to `SelectionBoxRendererFeature`, which draws each box with a single-pass quad in one command buffer.
+URP `ScriptableRendererFeature` backend for `IBoxRenderer` / `BoxSnapshot`. `RendererFeatureSelectionBoxRenderer` feeds snapshots to `SelectionBoxRendererFeature`, which draws each box with a single-pass quad in one command buffer.
 
-![Demo](Documentation~/screenshot.png)
+![RendererFeature Renderer Demo](Documentation~/screenshot.png)
+
+## Requirements
+
+- Unity **2022.3 LTS** or newer.
+- Universal Render Pipeline (`com.unity.render-pipelines.universal` 14.0.0 or newer).
+- [`com.mud.modules.box.core`](https://github.com/MUDV587/com.mud.modules.box.core) 0.2.0
+- [`com.mud.modules.box.renderer.shader`](https://github.com/MUDV587/com.mud.modules.box.renderer.shader) 0.1.1 (shared `MUD/SelectionBox/Rect` shader)
+
+## Installation
+
+### Package Manager (Git URL)
+
+1. Open **Window > Package Manager**.
+2. Click **+**.
+3. Choose **Add package from git URL...**.
+4. Enter:
+
+```text
+https://github.com/MUDV587/com.mud.modules.box.renderer.rendererfeature.git#v0.1.1
+```
+
+### manifest.json
+
+Add this entry to `Packages/manifest.json`:
+
+```json
+"com.mud.modules.box.renderer.rendererfeature": "https://github.com/MUDV587/com.mud.modules.box.renderer.rendererfeature.git#v0.1.1"
+```
 
 ## Setup
 
-1. Add `SelectionBoxRendererFeature` to your URP renderer asset.
-2. Add `RendererFeatureSelectionBoxRenderer` next to your driver and set `targetCamera`.
+1. Add `SelectionBoxRendererFeature` to your URP renderer asset (**Add Renderer Feature > Selection Box Renderer Feature**).
+2. Add `RendererFeatureSelectionBoxRenderer` next to your driver and assign `targetCamera` (and `worldY` if needed).
 3. Optionally set `screenDistance` on the feature for `Screen` rects.
+
+```csharp
+using MUD.Modules.Box.Renderer.RendererFeature;
+using MUD.Modules.SelectionBox;
+
+var renderer = gameObject.AddComponent<RendererFeatureSelectionBoxRenderer>();
+driver.SetRenderer(renderer); // SelectionBoxDriver from com.mud.modules.selectionbox.core
+```
 
 ## Supported features
 
@@ -30,10 +66,16 @@ URP `ScriptableRendererFeature` backend. `RendererFeatureSelectionBoxRenderer` f
 ## Notes and limits
 
 - Only the configured `targetCamera` draws; a null `targetCamera` draws on every camera.
+- `IsSupported` always returns `true`: the backend has no per-component references to validate. The `SelectionBoxRendererFeature` must be added to the URP renderer asset used by the camera, otherwise nothing is drawn (there is no reliable runtime check for that).
 - `BoxMaterial.Resolve` converts style values to rect units; dash phase is passed per draw in a `MaterialPropertyBlock`.
 - The feature creates its own hidden material from `settings.material`, the shader package's `Resources/SelectionBoxRect` fallback, or `Shader.Find("MUD/SelectionBox/Rect")`. It does not modify the material asset.
 - Visibility: `Apply` sets visibility from `snapshot.IsVisible`. `SetVisible(false)` hides until the next `Apply`; `SetVisible(true)` cannot show a hidden snapshot.
+- Registering providers is static (`SelectionBoxRendererFeature.Providers`); destroyed providers are pruned automatically.
 
 ## Sample
 
-`RenderRendererFeatureDemo` toggles spaces, fill/stroke, line modes, corner radius, stroke offset, orders and dash animation on an orthographic camera. Apply `SelectionBoxRendererFeature` to the renderer asset used by the scene camera.
+`RenderRendererFeatureDemo` (in `Samples~/RenderRendererFeatureDemo`) is a renderer-only demo: hidden by default, left-drag creates up to eight recycled boxes, and the panel toggles `Space`, fill/stroke, colors, line modes, dash controls, caps, corner radius, stroke offset, orders and dash animation. Apply `SelectionBoxRendererFeature` to the renderer asset used by the scene camera.
+
+## License
+
+MIT. See [LICENSE](./LICENSE).
